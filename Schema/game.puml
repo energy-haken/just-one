@@ -1,0 +1,49 @@
+@startuml JustOne
+
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam classFontStyle Bold
+hide empty members
+
+
+class JustOne{}
+
+class Carte{
+    - motsMystere : String[*]
+    + <<creates>> Carte()
+    + getMotsMystere : String[*]
+}
+
+class Joueur{
+    - pseudo : String
+    - motDePasse : String
+    - estAdmin : Boolean
+    - nbMotsTrouves : Integer
+    - nbIndicesNonElimines : Integer
+    - nbVictoiresAvecScoreMax : Integer
+    + <<creates>> Joueur()
+    + chercherUnePartie()  
+}
+
+class Partie{
+    - idPartie : Integer
+    - nbJoueurs : Integer
+    - estPublique : Boolean
+    - estEnCours : Boolean
+    - estSynchrone : Boolean
+    - score : Integer
+    - dictionnaire : String[*]
+    - motsProposes : String[*]
+    - motsElimines : String[*]
+    - motsDevines : String[*]
+    - nbMotsDevines : Integer
+    - nbMotsElimines : Integer
+    - nbVictoiresAvecScoreMax : Integer
+    + <<creates>> Partie()
+    + reprendre()
+    + rendrePubliqueOuPrivee()
+}
+
+interface PartieObserver{
+    + update()
+}
