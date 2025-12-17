@@ -6,7 +6,9 @@ skinparam classFontStyle Bold
 hide empty members
 
 
-class JustOne{}
+class JustOne{
+    
+}
 
 class Carte{
     - motsMystere : String[*]
@@ -22,8 +24,25 @@ class Joueur{
     - nbIndicesNonElimines : Integer
     - nbVictoiresAvecScoreMax : Integer
     + <<creates>> Joueur()
-    + chercherUnePartie()  
+    + <<creates>> Joueur(pseudo : String, motDePasse : String)
+    + getPseudo() : String
+    + getMotdePasse() : String
+    + getEstAdmin() : Boolean
+    + getNbMotsTrouves() : Integer
+    + getNbIndicesElimines() : Integer
+    + getNbVictoiresAvecScoreMax() : Integer
+    + setPseudo(newPseudo : String)
+    + setMotdePasse(newPassword : String)
+    + changeAdminPerms()
+    + setNbMotsTrouves(newNbMotsTrouves : Integer)
+    + setNbIndicesElimines(newNbIndicesElimines : Integer)
+    + setNbVictoiresAvecScoreMax(newNbVictoiresAvecScoreMax : Integer)
+    + chercherUnePartiePublique()
+    + chercherUnePartiePrivee(idPartie : Integer)  
 }
+
+Partie o-u-> "*\n-joueurs" Joueur : fait jouer >
+Joueur o--> "*\n-parties" Partie : joue >
 
 class Partie{
     - idPartie : Integer
@@ -31,19 +50,56 @@ class Partie{
     - estPublique : Boolean
     - estEnCours : Boolean
     - estSynchrone : Boolean
-    - score : Integer
     - dictionnaire : String[*]
     - motsProposes : String[*]
     - motsElimines : String[*]
     - motsDevines : String[*]
-    - nbMotsDevines : Integer
-    - nbMotsElimines : Integer
     - nbVictoiresAvecScoreMax : Integer
-    + <<creates>> Partie()
-    + reprendre()
-    + rendrePubliqueOuPrivee()
+    + <<creates>> Partie(nbJoueurs : Integer)
+    + <<creates>> Partie(id : Integer, nbJoueurs : Integer)
+    + getIdPartie() : Integer
+    + getNbJoueurs() : Integer
+    + getEstPublique() : Boolean
+    + getEstEnCours() : Boolean
+    + getEstSynchrone() : Boolean
+    + getDictionnaire() : String[*]
+    + getMotsProposes() : String[*]
+    + getMotsElimines() : String[*]
+    + getMotsDevines() : String[*]
+    + getNbVictoiresAvecScoreMax() : Integer
+    + setIdPartie(newId : Integer)
+    + setNbJoueurs(newNbJoueurs : Integer)
+    + setEstPublique(estPublique : Boolean)
+    + setEstEnCours(estEnCours : Boolean)
+    + setEstSynchrone(estSynchrone : Boolean)
+    + setDictionnaire(newDictionnaire : String[*])
+    + setMotsProposes(newPropositions : String[*])
+    + setMotsElimines(newEliminations : String[*])
+    + setMotsDevines(newDevines : String[*])
+    + setNbVictoiresAvecScoreMax() : Integer
 }
+
+Partie o-> "*\n -reussies" Carte : possède >
 
 interface PartieObserver{
     + update()
 }
+
+class PartieVue implements PartieObserver{
+    + update()
+}
+
+PartieVue o-> "1\n-partie"Partie : observe >
+
+class PartieControleur{
+    + reprendreOuArreter()
+    + rendrePubliqueOuPrivee()
+    + rendreSynchroneOuAsynchrone()
+    + determinerMotMystere(carte : Carte) : String
+    + comparerIndices(indices : String[*])
+    + verifierProposition(proposition : String) : Boolean
+}
+
+PartieControleur o-> "1\n-partie" Partie : gere >
+PartieVue o-> "1\n-controleur" PartieControleur
+@enduml
