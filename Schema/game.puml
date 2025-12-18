@@ -7,7 +7,8 @@ hide empty members
 
 
 class JustOne{
-    
+    +créerJoueur()
+    +lancerPartie(partie : Partie)
 }
 
 class Carte{
@@ -16,10 +17,21 @@ class Carte{
     + getMotsMystere : String[*]
 }
 
-class Joueur{
+class Dictionnaire{
+    -theme : String
+    + listeMots : String[*]
+    + <<creates>> Dictionnaire(theme : String)
+    + getTheme() : String
+    + getListe() : String[*]
+    + setTheme(theme : String)
+    + setListe(liste : String[*])
+}
+
+class Joueur implements JoueurStrategy{
     - pseudo : String
     - motDePasse : String
     - estAdmin : Boolean
+    - estIA : Boolean
     - nbMotsTrouves : Integer
     - nbIndicesNonElimines : Integer
     - nbVictoiresAvecScoreMax : Integer
@@ -50,19 +62,19 @@ class Partie{
     - estPublique : Boolean
     - estEnCours : Boolean
     - estSynchrone : Boolean
-    - dictionnaire : String[*]
     - motsProposes : String[*]
     - motsElimines : String[*]
     - motsDevines : String[*]
     - nbVictoiresAvecScoreMax : Integer
-    + <<creates>> Partie(nbJoueurs : Integer)
-    + <<creates>> Partie(id : Integer, nbJoueurs : Integer)
+    <<creates>> Partie(nbJoueurs : Integer)
+    + <<creates>> Partie(nbJoueurs : Integer, dictionnaire : String[*])
+    + <<creates>> Partie(id : Integer, nbJoueurs : Integer, dictionnaire : String[*])
     + getIdPartie() : Integer
     + getNbJoueurs() : Integer
     + getEstPublique() : Boolean
     + getEstEnCours() : Boolean
     + getEstSynchrone() : Boolean
-    + getDictionnaire() : String[*]
+    + getDictionnaires() : Dictionnaire[*]
     + getMotsProposes() : String[*]
     + getMotsElimines() : String[*]
     + getMotsDevines() : String[*]
@@ -77,13 +89,16 @@ class Partie{
     + setMotsElimines(newEliminations : String[*])
     + setMotsDevines(newDevines : String[*])
     + setNbVictoiresAvecScoreMax() : Integer
+    + notifyObservers(obs : PartieObserver)
 }
-
+Partie o-> "*\n-dictionnaires" Dictionnaire : cherche ses mots >
 Partie o-> "*\n -reussies" Carte : possède >
 
 interface PartieObserver{
     + update()
 }
+
+Partie o-> "*\n-observers" PartieObserver : possède >
 
 class PartieVue implements PartieObserver{
     + update()
@@ -101,5 +116,26 @@ class PartieControleur{
 }
 
 PartieControleur o-> "1\n-partie" Partie : gere >
-PartieVue o-> "1\n-controleur" PartieControleur
+PartieVue o-> "1\n-controleur" PartieControleur : affiche >
+
+class IAFactory{
+    + createFacile()
+    + createMoyenne()
+    + createDifficile() 
+}
+
+class IAFacile implements JoueurStrategy{}
+class IAMoyenne implements JoueurStrategy{}
+class IADifficile implements JoueurStrategy{}
+
+interface JoueurStrategy{
+    proposerIndice() : String
+}
+
+IAFactory .u.> IAFacile : <<uses>>
+IAFactory .u.> IAMoyenne : <<uses>>
+IAFactory .u.> IADifficile : <<uses>>
+
+JustOne ..> Partie : <<uses>>
+JustOne ..> Joueur : <<uses>>
 @enduml
