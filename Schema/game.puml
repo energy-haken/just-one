@@ -65,8 +65,7 @@ class Partie{
     - motsProposes : String[*]
     - motsElimines : String[*]
     - motsDevines : String[*]
-    - nbVictoiresAvecScoreMax : Integer
-    <<creates>> Partie(nbJoueurs : Integer)
+    + <<creates>> Partie(nbJoueurs : Integer)
     + <<creates>> Partie(nbJoueurs : Integer, dictionnaire : String[*])
     + <<creates>> Partie(id : Integer, nbJoueurs : Integer, dictionnaire : String[*])
     + getIdPartie() : Integer
@@ -78,7 +77,6 @@ class Partie{
     + getMotsProposes() : String[*]
     + getMotsElimines() : String[*]
     + getMotsDevines() : String[*]
-    + getNbVictoiresAvecScoreMax() : Integer
     + setIdPartie(newId : Integer)
     + setNbJoueurs(newNbJoueurs : Integer)
     + setEstPublique(estPublique : Boolean)
@@ -88,7 +86,6 @@ class Partie{
     + setMotsProposes(newPropositions : String[*])
     + setMotsElimines(newEliminations : String[*])
     + setMotsDevines(newDevines : String[*])
-    + setNbVictoiresAvecScoreMax() : Integer
     + notifyObservers(obs : PartieObserver)
 }
 Partie o-> "*\n-dictionnaires" Dictionnaire : cherche ses mots >
