@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@layer components {
+  #app {
+    @apply max-w-7xl mx-auto p-8 text-center;
+  }
+
+  .header {
+    @apply flex flex-row justify-between items-center mb-10;
+  }
+
+  .logo {
+    @apply h-[50em] mx-auto -mt-80 transition-[filter] duration-300;
+    will-change: filter;
+  }
+
+  .logo:hover {
+    filter: drop-shadow(0 0 2em #83591E);
+  }
+
+  .signup-form {
+    @apply flex flex-col items-center gap-6;
+  }
+
+  .input {
+    @apply border border-black bg-white rounded-4xl p-5 w-[20rem] text-black text-xl;
+  }
+
+
+  .btn-signup {
+    @apply absolute top-4 right-4;
+  }
+}
