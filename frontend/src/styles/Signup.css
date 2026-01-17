@@ -26,11 +26,8 @@
     @apply border border-black bg-white rounded-4xl p-5 w-[20rem] text-black text-xl;
   }
 
-  .btn-create {
-    @apply bg-[#0F5877] text-white px-8 py-4 w-[20rem] rounded-full hover:bg-[#0d4761] transition-colors duration-300 text-xl;
-  }
 
   .btn-signin {
-    @apply bg-[#0F5877] text-white px-8 py-4 w-[15rem] rounded-full hover:bg-[#f0f0f0] transition-colors duration-300 text-xl border border-[#0F5877] absolute top-4 right-4;
+    @apply absolute top-4 right-4;
   }
 }

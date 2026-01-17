@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+.whole-button {
+    @apply relative inline-flex items-center hover:opacity-90 transition-opacity
+}
+.triangle{
+    @apply h-80 w-auto relative z-10
+}
+
+.rectangle{
+    @apply text-white text-3xl font-bold whitespace-nowrap
+}
+

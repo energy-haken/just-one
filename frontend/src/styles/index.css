@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 :root {
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
@@ -35,7 +37,9 @@ h1 {
   line-height: 1.1;
 }
 
-
+button {
+  @apply bg-[#0F5877] text-white px-8 py-4 w-[20rem] rounded-full hover:bg-[#0d4761] transition-colors duration-300 text-xl
+}
 
 @media (prefers-color-scheme: light) {
   :root {
