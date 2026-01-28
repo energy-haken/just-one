@@ -60,7 +60,6 @@ abstract Joueur{
     + chercherUnePartiePublique()
     + chercherUnePartiePrivee(idPartie : Integer)
     + proposerIndice() : String
-    + modifierDictionnaire()
 }
 
 class Partie{
@@ -123,7 +122,9 @@ abstract JoueurIA extends Joueur{
 }
 
 class JoueurLambda extends Joueur{}
-class JoueurAdmin extends Joueur{}
+class JoueurAdmin extends Joueur{
+    + modifierDictionnaire()
+}
 
 class IAFactory{
     + createFacile() : JoueurIA
