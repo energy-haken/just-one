@@ -1,11 +1,13 @@
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import * as mots from "./request_handler/mots.ts"
+import cors from "cors"
 import 'dotenv/config'
 
 
 const app = express();
 const port = 3000;
+app.use(cors({ origin: "http://localhost:5173" }));
 
 app.get('/', (req: Request, res: Response) => {
     res.send('Hello World!');
