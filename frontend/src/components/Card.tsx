@@ -1,22 +1,73 @@
 import CardFront from "../assets/card_front.svg";
+import CardBack from "../assets/card_back.svg";
+import {useState, useEffect} from "react";
 
-interface CardProps {
-    word1: string;
-    word2: string;
-    word3: string;
-    word4: string;
-    word5: string;
-    className?: string;
+interface Props {
+    facecacheP : boolean;
+    className : string;
 }
 
-export default function Card({
-                                 word1,
-                                 word2,
-                                 word3,
-                                 word4,
-                                 word5,
-                                 className = "",
-                             }: CardProps) {
+
+interface ApiMot {
+    id: number;
+    mot: string;
+}
+
+interface CarteResponse {
+    id: number;
+    mots: ApiMot[];
+}
+
+export default function Card({className = "",  facecacheP}: Props) {
+    const [words, setWords] = useState<string[] | null>(null);
+    const [facecache, setFacecache] = useState(true);
+
+    useEffect(() => {
+        const apiLink = "http://localhost:3000/carte";
+
+        fetch(apiLink)
+            .then((res) => res.json())
+            .then((data) => {
+                console.log("DATA API:", data);
+
+
+                const carte: CarteResponse = Array.isArray(data) ? data[0] : data;
+
+                if (!carte?.mots || carte.mots.length < 5) {
+                    console.error("Carte invalide", data);
+                    return;
+                }
+
+                setWords(carte.mots.map((m) => m.mot));
+            })
+            .catch(console.error);
+    }, []);
+
+    useEffect(() => {
+        setFacecache(facecacheP);
+    }, []);
+
+
+    if (!words) {
+        return <div>Chargement...</div>;
+    }
+
+    if(facecache){
+        return (
+            <div
+            className={`relative aspect-3/4 ${className}`}
+            style={{ containerType: 'inline-size' }}
+        >
+            <img
+                src={CardBack}
+                alt="card"
+                className="absolute inset-0"
+            />
+
+        </div>
+        );
+    }
+
     return (
         <div
             className={`relative aspect-3/4 ${className}`}
@@ -29,11 +80,11 @@ export default function Card({
             />
 
             <div className="absolute inset-0 flex flex-col items-center py-[2%]">
-                <Word text={word1} position={1} />
-                <Word text={word2} position={2} />
-                <Word text={word3} position={3} />
-                <Word text={word4} position={4} />
-                <Word text={word5} position={5} />
+                <Word text={words[0]} position={1} />
+                <Word text={words[1]} position={2} />
+                <Word text={words[2]} position={3} />
+                <Word text={words[3]} position={4} />
+                <Word text={words[4]} position={5} />
             </div>
         </div>
     );
