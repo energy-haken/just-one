@@ -2,7 +2,7 @@ import CardFront from "../assets/card_front.svg";
 import CardBack from "../assets/card_back.svg";
 import {useState, useEffect} from "react";
 
-interface Props {
+type Props =  {
     facecacheP : boolean;
     className : string;
 }
@@ -18,7 +18,7 @@ interface CarteResponse {
     mots: ApiMot[];
 }
 
-export default function Card({className = "",  facecacheP}: Props) {
+export default function Card({className = "",  facecacheP=true}: Props) {
     const [words, setWords] = useState<string[] | null>(null);
     const [facecache, setFacecache] = useState(true);
 
@@ -43,9 +43,9 @@ export default function Card({className = "",  facecacheP}: Props) {
             .catch(console.error);
     }, []);
 
-    useEffect(() => {
-        setFacecache(facecacheP);
-    }, []);
+
+     //   setFacecache(facecacheP);
+
 
 
     if (!words) {
