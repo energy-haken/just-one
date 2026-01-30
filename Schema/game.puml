@@ -10,8 +10,8 @@ class JustOne{
     +lancerPartie(partie : Partie)
 }
 
-package model{}
-package view{}
+' package model{}
+' package view{}
 
 class Mot{
     libelleFR : String
@@ -105,7 +105,7 @@ class Partie{
     ' + update()
 ' }
 
-package controller{}
+'package controller{}
 ' class PartieControleur{
     ' + reprendreOuArreter()
     ' + rendrePubliqueOuPrivee()
@@ -154,4 +154,4 @@ Partie o-> "*\n -reussies" Carte : possède >
 
 ' PartieVue o-> "1\n-partie"Partie : observe >
 ' PartieVue o-> "1\n-controleur" PartieControleur : affiche >
-@enduml
+@enduml 
