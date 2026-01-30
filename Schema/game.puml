@@ -1,0 +1,157 @@
+@startuml JustOne
+
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam classFontStyle Bold
+hide empty members
+
+class JustOne{
+    +créerJoueur()
+    +lancerPartie(partie : Partie)
+}
+
+' package model{}
+' package view{}
+
+class Mot{
+    libelleFR : String
+    libelleEN : String
+    libelleDE : String
+    libelleES : String
+    libelleIT : String
+}
+
+class Carte{
+    + <<creates>> Carte()
+    + getMotsMystere : Mot[*]
+}
+
+Carte o-> "*\n-motsMystere" Mot : expose >
+
+class Dictionnaire{
+    -theme : String
+    + <<creates>> Dictionnaire(theme : String)
+    + getTheme() : String
+    + getListe() : Mot[*]
+    + setTheme(theme : String)
+    + setListe(liste : Mot[*])
+}
+Mot o-> "*\n-listeMots" Dictionnaire : appartiennent à >
+
+abstract Joueur{
+    - pseudo : String
+    - motDePasse : String
+    - nbMotsTrouves : Integer
+    - nbIndicesNonElimines : Integer
+    - nbVictoiresAvecScoreMax : Integer
+    + <<creates>> Joueur()
+    + <<creates>> Joueur(pseudo : String, motDePasse : String)
+    + getPseudo() : String
+    + getMotdePasse() : String
+    + getNbMotsTrouves() : Integer
+    + getNbIndicesElimines() : Integer
+    + getNbVictoiresAvecScoreMax() : Integer
+    + setPseudo(newPseudo : String)
+    + setMotdePasse(newPassword : String)
+    + changeAdminPerms()
+    + setNbMotsTrouves(newNbMotsTrouves : Integer)
+    + setNbIndicesElimines(newNbIndicesElimines : Integer)
+    + setNbVictoiresAvecScoreMax(newNbVictoiresAvecScoreMax : Integer)
+    + chercherUnePartiePublique()
+    + chercherUnePartiePrivee(idPartie : Integer)
+    + proposerIndice() : String
+}
+
+class Partie{
+    - idPartie : Integer
+    - nbJoueurs : Integer
+    - estPublique : Boolean
+    - estEnCours : Boolean
+    - estSynchrone : Boolean
+    - motsProposes : Mot[*]
+    - motsElimines : Mot[*]
+    - motsDevines : Mot[*]
+    + <<creates>> Partie(nbJoueurs : Integer)
+    + <<creates>> Partie(nbJoueurs : Integer, dictionnaire : Mot[*])
+    + <<creates>> Partie(id : Integer, nbJoueurs : Integer, dictionnaire : Dictionnaire)
+    + getIdPartie() : Integer
+    + getNbJoueurs() : Integer
+    + getEstPublique() : Boolean
+    + getEstEnCours() : Boolean
+    + getEstSynchrone() : Boolean
+    + getDictionnaires() : Dictionnaire[*]
+    + getMotsProposes() : Mot[*]
+    + getMotsElimines() : Mot[*]
+    + getMotsDevines() : Mot[*]
+    + setIdPartie(newId : Integer)
+    + setNbJoueurs(newNbJoueurs : Integer)
+    + setEstPublique(estPublique : Boolean)
+    + setEstEnCours(estEnCours : Boolean)
+    + setEstSynchrone(estSynchrone : Boolean)
+    + setDictionnaire(newDictionnaire : Dictionnaire)
+    + setMotsProposes(newPropositions : Mot[*])
+    + setMotsElimines(newEliminations : Mot[*])
+    + setMotsDevines(newDevines : Mot[*])
+    + addObserver(obs : PartieObserver)
+    + notifyObservers(obs : PartieObserver)
+}
+
+' interface PartieObserver{
+    ' + update()
+' }
+
+
+' class PartieVue implements PartieObserver{
+    ' + update()
+' }
+
+'package controller{}
+' class PartieControleur{
+    ' + reprendreOuArreter()
+    ' + rendrePubliqueOuPrivee()
+    ' + rendreSynchroneOuAsynchrone()
+    ' + determinerMotMystere(carte : Carte) : String
+    ' + comparerIndices(indices : String[*])
+    ' + verifierProposition(proposition : String) : Boolean
+' }
+
+' PartieControleur o-> "1\n-partie" Partie : gere >
+
+abstract JoueurIA extends Joueur{
+    + proposerIndice() : String
+}
+
+class JoueurLambda extends Joueur{}
+class JoueurAdmin extends Joueur{
+    + modifierDictionnaire()
+}
+
+class IAFactory{
+    + createFacile() : JoueurIA
+    + createMoyenne() : JoueurIA
+    + createDifficile() : JoueurIA
+}
+
+class IAFacile extends JoueurIA{
+    + proposerIndice() : String
+}
+class IAMoyenne extends JoueurIA{
+    + proposerIndice() : String
+}
+class IADifficile extends JoueurIA{
+    + proposerIndice() : String
+}
+
+IAFactory .l.> JoueurIA : <<uses>>
+Partie o-l-> IAFactory : génère des joueurs à partir >
+JustOne ..> Partie : <<uses>>
+JustOne ..> Joueur : <<uses>>
+
+Partie o-u-> "*\n-joueurs" Joueur : fait jouer >
+Partie o-> "*\n-dictionnaires" Dictionnaire : cherche ses mots >
+Partie o-> "*\n -reussies" Carte : possède >
+' Partie o-> "*\n-observers" PartieObserver : possède >
+
+' PartieVue o-> "1\n-partie"Partie : observe >
+' PartieVue o-> "1\n-controleur" PartieControleur : affiche >
+@enduml 
