@@ -62,6 +62,7 @@ export async function get_random_carte(req: Request, res: Response) {
 // =====================
 // Récupérer un deck de cartes mélangé
 // =====================
+// Nouveau model Deck -> À changer pour create_deck, etc.. (pour pouvoir avoir les mêmes cartes quand on quitte une partie et la rejoins a nouveau)
 export async function get_deck(req: Request, res: Response) {
     try {
         const cartes = await prisma.carte.findMany({

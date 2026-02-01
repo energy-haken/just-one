@@ -29,6 +29,25 @@ model Mot {
 }
 
 model Carte {
-  id   Int   @id @default(autoincrement())
-  mots Mot[]
+  id    Int    @id @default(autoincrement())
+  mots  Mot[]
+  decks Deck[]
+}
+
+model Deck {
+  id      Int      @id @default(autoincrement())
+  cartes  Carte[]
+  parties Partie[]
+}
+
+model Partie {
+  id            Int     @id @default(autoincrement())
+  nomPartie     String
+  nombreJoueurs Int
+  pioche        Deck    @relation(fields: [piocheId], references: [id])
+  piocheId      Int
+  mode          Boolean // 0 = synchrone , 1 = asynchrone
+  visibility    Boolean // 0 = private , 1 = public
+  iaPlayer      Boolean // 0 = Non , 1 = Oui
+  // iaPlayers []?
 }
