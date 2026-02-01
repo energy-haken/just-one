@@ -16,7 +16,7 @@ export default function Signup() {
           <button 
             className='btn-signin'
             onClick={() => navigate('/signin')}          
-          >Se connecter</button>
+          >Déja un compte ?</button>
         </div>
       </div>
       

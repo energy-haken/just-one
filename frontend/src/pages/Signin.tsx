@@ -13,7 +13,7 @@ export default function Signin() {
         <div>
           <button className='btn-signup'
             onClick={() => navigate('/')}
-          >S'inscrire</button>
+          >Pas encore inscrit ?</button>
         </div>
       </div>
       
