@@ -7,62 +7,61 @@ const prisma = new PrismaClient({ adapter })
 
 async function seed() {
     try {
-        const themes = {
-            sport: ['football', 'basketball', 'tennis', 'natation', 'rugby', 'ski', 'athlétisme', 'judo', 'escalade', 'cyclisme'],
-            cinema: ['acteur', 'scène', 'réalisateur', 'film', 'bande', 'caméra', 'Oscar', 'projection', 'comédie', 'drame'],
-            animaux: ['chat', 'chien', 'cheval', 'éléphant', 'lion', 'tigre', 'lapin', 'ours', 'dauphin', 'singe'],
-            nourriture: ['pomme', 'banane', 'fromage', 'pain', 'poisson', 'riz', 'chocolat', 'pizza', 'poulet', 'salade'],
-            transport: ['voiture', 'train', 'avion', 'vélo', 'bateau', 'bus', 'métro', 'moto', 'tram', 'camion'],
-            random: ['soleil', 'pluie', 'montagne', 'mer', 'forêt', 'étoile', 'lune', 'nuage', 'vent', 'feu']
+        console.log('🌱 Seed des dictionnaires et mots...')
+
+        const themes: Record<string, string[]> = {
+            sport: [
+                'football', 'basketball', 'tennis', 'natation', 'rugby', 'ski',
+                'athlétisme', 'judo', 'escalade', 'cyclisme', 'handball', 'volley',
+                'boxe', 'golf', 'surf', 'karaté', 'snowboard', 'yoga'
+            ],
+            cinema: [
+                'acteur', 'actrice', 'réalisateur', 'scène', 'film', 'caméra',
+                'montage', 'scénario', 'Oscar', 'festival', 'cinéma', 'comédie',
+                'drame', 'thriller', 'horreur', 'animation', 'projection'
+            ],
+            animaux: [
+                'chat', 'chien', 'cheval', 'éléphant', 'lion', 'tigre',
+                'lapin', 'ours', 'dauphin', 'singe', 'zèbre', 'girafe',
+                'requin', 'baleine', 'loup', 'renard', 'hibou'
+            ],
+            nourriture: [
+                'pomme', 'banane', 'fromage', 'pain', 'poisson', 'riz',
+                'chocolat', 'pizza', 'poulet', 'salade', 'pâtes', 'burger',
+                'soupe', 'fromage', 'dessert', 'gâteau', 'yaourt'
+            ],
+            transport: [
+                'voiture', 'train', 'avion', 'vélo', 'bateau', 'bus',
+                'métro', 'moto', 'tram', 'camion', 'taxi', 'fusée',
+                'navire', 'hélicoptère'
+            ],
+            nature: [
+                'soleil', 'pluie', 'montagne', 'mer', 'forêt', 'rivière',
+                'océan', 'lac', 'désert', 'volcan', 'île', 'nuage',
+                'tempête', 'neige', 'vent'
+            ]
         }
 
-        console.log('Création des dictionnaires et mots...')
-
-        for (const theme in themes) {
+        for (const [theme, mots] of Object.entries(themes)) {
             const dictionnaire = await prisma.dictionnaire.upsert({
                 where: { nom: theme },
                 update: {},
                 create: { nom: theme }
             })
 
-            for (const mot of themes[theme]) {
-                await prisma.mot.upsert({
-                    where: { mot },
-                    update: {},
-                    create: {
-                        mot,
-                        dictionnaireId: dictionnaire.id
-                    }
-                })
-            }
+            await prisma.mot.createMany({
+                data: mots.map(mot => ({
+                    mot,
+                    dictionnaireId: dictionnaire.id
+                })),
+                skipDuplicates: true
+            })
         }
 
-        // =====================
-        // Créer les cartes
-        // =====================
-        console.log('Création des cartes...')
-
-        const allMots = await prisma.mot.findMany()
-
-        const shuffled = allMots.sort(() => 0.5 - Math.random())
-
-        for (let i = 0; i < shuffled.length; i += 5) {
-            const carteMots = shuffled.slice(i, i + 5)
-
-            if (carteMots.length === 5) {
-                await prisma.carte.create({
-                    data: {
-                        mots: {
-                            connect: carteMots.map(m => ({ id: m.id }))
-                        }
-                    }
-                })
-            }
-        }
-
-        console.log('Seeder terminé avec succès 🎉')
+        const total = await prisma.mot.count()
+        console.log(`✅ Seed terminé — ${total} mots en base`)
     } catch (error) {
-        console.error('Erreur seed.ts:', error)
+        console.error('❌ Erreur seed.ts:', error)
     } finally {
         await prisma.$disconnect()
     }

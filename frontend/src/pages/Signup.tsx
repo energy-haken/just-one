@@ -9,7 +9,7 @@ export default function Signup() {
     
   return (
     <>
-    <BackgroundTriangles count={50} />
+    <BackgroundTriangles count={50} positioning={"random"} />
       <div className="header">
         <img src={JSLogo} className="logo" alt="Just One logo" />
         <div>

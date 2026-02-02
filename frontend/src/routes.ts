@@ -5,13 +5,16 @@ import Profile from "./pages/Profile.tsx";
 import Leaderboard from "./pages/Leaderboard.tsx";
 import Settings from "./pages/Settings.tsx";
 import MainMenu from "./pages/MainMenu.tsx";
+import PreGame from "./pages/PreGame.tsx";
+import GameConfig from "./pages/GameConfig.tsx";
 
 const routes = [
   { path: '/', element: Signup },
   { path: '/signup', element: Signup },
   { path: '/signin', element: Signin },
   {path:  '/menu' , element: MainMenu },
-  { path: '/game' , element: Game},
+  { path: '/game' , element: GameConfig},
+  {path:"/game/join", element: PreGame},
   { path: '/game/:id', element: Game },
   { path: '/profile', element: Profile },
   { path: '/leaderboard', element: Leaderboard },

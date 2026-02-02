@@ -38,7 +38,7 @@ h1 {
 }
 
 button {
-  @apply bg-[#0F5877] text-white px-8 py-4 w-[20rem] rounded-full hover:bg-[#0d4761] transition-colors duration-300 text-xl
+  @apply bg-[#0F5877] text-white px-8 py-4 w-[20rem] rounded-xl hover:bg-[#0d4761] transition-colors duration-300 text-xl font-bold;
 }
 
 @media (prefers-color-scheme: light) {

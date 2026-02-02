@@ -49,5 +49,6 @@ model Partie {
   mode          Boolean // 0 = synchrone , 1 = asynchrone
   visibility    Boolean // 0 = private , 1 = public
   iaPlayer      Boolean // 0 = Non , 1 = Oui
+  codePartie    Int     @unique
   // iaPlayers []?
 }
