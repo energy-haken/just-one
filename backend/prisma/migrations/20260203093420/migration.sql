@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "Player" ALTER COLUMN "nbMotsTrouve" SET DEFAULT 0,
+ALTER COLUMN "nbIndiceValide" SET DEFAULT 0,
+ALTER COLUMN "nbVictoires" SET DEFAULT 0;

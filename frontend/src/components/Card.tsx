@@ -1,70 +1,34 @@
 import CardFront from "../assets/card_front.svg";
 import CardBack from "../assets/card_back.svg";
-import {useState, useEffect} from "react";
 
-type Props =  {
-    facecacheP : boolean;
-    className : string;
-}
+type Props = {
+    words: string[];
+    facecache?: boolean;
+    className?: string;
+};
 
+export default function Card({
+                                 words,
+                                 facecache = true,
+                                 className = ""
+                             }: Props) {
 
-interface ApiMot {
-    id: number;
-    mot: string;
-}
-
-interface CarteResponse {
-    id: number;
-    mots: ApiMot[];
-}
-
-export default function Card({className = "",  facecacheP=true}: Props) {
-    const [words, setWords] = useState<string[] | null>(null);
-    const [facecache, setFacecache] = useState(true);
-
-    useEffect(() => {
-        const apiLink = "http://localhost:3000/carte";
-
-        fetch(apiLink)
-            .then((res) => res.json())
-            .then((data) => {
-                console.log("DATA API:", data);
-
-
-                const carte: CarteResponse = Array.isArray(data) ? data[0] : data;
-
-                if (!carte?.mots || carte.mots.length < 5) {
-                    console.error("Carte invalide", data);
-                    return;
-                }
-
-                setWords(carte.mots.map((m) => m.mot));
-            })
-            .catch(console.error);
-    }, []);
-
-
-     //   setFacecache(facecacheP);
-
-
-
-    if (!words) {
-        return <div>Chargement...</div>;
+    if (!words || words.length < 5) {
+        return <div>Carte invalide</div>;
     }
 
-    if(facecache){
+    if (facecache) {
         return (
             <div
-            className={`relative aspect-3/4 ${className}`}
-            style={{ containerType: 'inline-size' }}
-        >
-            <img
-                src={CardBack}
-                alt="card"
-                className="absolute inset-0"
-            />
-
-        </div>
+                className={`relative aspect-3/4 ${className}`}
+                style={{ containerType: 'inline-size' }}
+            >
+                <img
+                    src={CardBack}
+                    alt="card"
+                    className="absolute inset-0"
+                />
+            </div>
         );
     }
 

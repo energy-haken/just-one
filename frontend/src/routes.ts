@@ -15,7 +15,7 @@ const routes = [
   {path:  '/menu' , element: MainMenu },
   { path: '/game' , element: GameConfig},
   {path:"/game/join", element: PreGame},
-  { path: '/game/:id', element: Game },
+  { path: '/game/:codePartie', element: Game },
   { path: '/profile', element: Profile },
   { path: '/leaderboard', element: Leaderboard },
   { path: '/settings', element: Settings },

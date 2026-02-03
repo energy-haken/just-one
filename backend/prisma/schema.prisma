@@ -40,15 +40,39 @@ model Deck {
   parties Partie[]
 }
 
+enum PartieStatus {
+  EN_COURS
+  TERMINE
+}
+
 model Partie {
-  id            Int     @id @default(autoincrement())
+  id            Int          @id @default(autoincrement())
   nomPartie     String
   nombreJoueurs Int
-  pioche        Deck    @relation(fields: [piocheId], references: [id])
+  pioche        Deck         @relation(fields: [piocheId], references: [id])
   piocheId      Int
+  status        PartieStatus @default(EN_COURS)
   mode          Boolean // 0 = synchrone , 1 = asynchrone
   visibility    Boolean // 0 = private , 1 = public
   iaPlayer      Boolean // 0 = Non , 1 = Oui
-  codePartie    Int     @unique
-  // iaPlayers []?
+  codePartie    Int          @unique
+  players       Player[]
+}
+
+enum PlayerType {
+  PLAYER
+  ADMIN
+  IA
+}
+
+model Player {
+  id             Int        @id @default(autoincrement())
+  pseudo         String     @unique
+  email          String     @unique
+  password       String
+  role           PlayerType @default(PLAYER)
+  nbMotsTrouve   Int        @default(0)
+  nbIndiceValide Int        @default(0)
+  nbVictoires    Int        @default(0)
+  parties        Partie[]
 }

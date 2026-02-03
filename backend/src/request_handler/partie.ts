@@ -76,3 +76,177 @@ export async function create_partie(req: Request, res: Response) {
         });
     }
 }
+
+// =====================
+// Rejoindre une partie (ajoute un joueur si la partie n'est pas pleine)
+// Si le joueur est déjà dans la partie, ne fait rien
+// =====================
+export async function join_game(req: Request, res: Response) {
+    const { codePartie, playerId } = req.body;
+
+    if(codePartie == null) {return res.status(400).json({ error: 'codePartie manquant' });}
+    if(playerId == null) {return res.status(400).json({ error: 'playerId manquant' });}
+
+    try {
+        const partie = await prisma.partie.findUnique({
+            where: { codePartie },
+            include: { players: true }
+        });
+
+        if (!partie) {
+            return res.status(404).json({ error: 'Partie introuvable' });
+        }
+
+        const player = await prisma.player.findUnique({
+            where: { id: playerId }
+        });
+
+        if (!player) {
+            return res.status(404).json({ error: 'Joueur introuvable' });
+        }
+
+        const alreadyInGame = partie.players.some(p => p.id === playerId);
+
+        if (alreadyInGame) {
+            return res.status(200).json({
+                message: 'Joueur déjà dans la partie',
+                codePartie: partie.codePartie,
+                joueurs: partie.players.length,
+                maxJoueurs: partie.nombreJoueurs
+            });
+        }
+
+        if (partie.players.length >= partie.nombreJoueurs) {
+            return res.status(403).json({ error: 'Partie pleine' });
+        }
+
+        const updatedPartie = await prisma.partie.update({
+            where: { id: partie.id },
+            data: {
+                players: {
+                    connect: { id: playerId }
+                }
+            },
+            include: { players: true }
+        });
+
+        return res.status(200).json({
+            message: 'Joueur ajouté à la partie',
+            codePartie: updatedPartie.codePartie,
+            joueurs: updatedPartie.players.length,
+            maxJoueurs: updatedPartie.nombreJoueurs
+        });
+
+    } catch (error: any) {
+        console.error('Erreur join_game:', error);
+        return res.status(500).json({
+            error: 'Impossible de rejoindre la partie',
+            details: error.message
+        });
+    }
+}
+
+// =====================
+// Récupérer toutes les parties (en cours/terminées/...)
+// =====================
+export async function get_all_games(req: Request, res: Response) {
+    const { status, visibility, mode } = req.query;
+
+    try {
+        const parties = await prisma.partie.findMany({
+            where: {
+                status: status ? status as any : undefined,
+                visibility: visibility != null ? Boolean(Number(visibility)) : undefined,
+                mode: mode != null ? Boolean(Number(mode)) : undefined
+            },
+            include: {
+                players: {
+                    select: {
+                        id: true,
+                        pseudo: true,
+                        email:true,
+                        role:true
+                    }
+                }
+            },
+            orderBy: {
+                id: 'desc'
+            }
+        });
+
+        return res.status(200).json(parties);
+
+    } catch (error: any) {
+        console.error('Erreur get_all_games:', error);
+        return res.status(500).json({
+            error: 'Impossible de récupérer les parties',
+            details: error.message
+        });
+    }
+}
+
+
+
+// =====================
+// Récupérer toutes les parties d'un joueur
+// =====================
+export async function get_games(req: Request, res: Response) {
+    const { playerId } = req.params;
+
+    if(playerId == null) {
+        return res.status(400).json({ error: 'playerId manquant' });
+    }
+
+    try {
+        const player = await prisma.player.findUnique({
+            where: { id: Number(playerId) },
+            include: {
+                parties: {
+                    include: {
+                        players: {
+                            select: {
+                                id: true,
+                                pseudo: true,
+                                email:true,
+                                role:true
+                            }
+                        }
+                    },
+                    orderBy: {
+                        id: 'desc'
+                    }
+                }
+            }
+        });
+
+        if (!player) {
+            return res.status(404).json({ error: 'Joueur introuvable' });
+        }
+
+        return res.status(200).json(player.parties);
+
+    } catch (error: any) {
+        console.error('Erreur get_games:', error);
+        return res.status(500).json({
+            error: 'Impossible de récupérer les parties du joueur',
+            details: error.message
+        });
+    }
+}
+
+// =====================
+// Récupérer la première carte du Deck
+// =====================
+export async function get_first_card(req: Request, res: Response) {}
+
+// =====================
+// Choisir un mot sur la carte affiché (get_first_card)
+// =====================
+export async function choose_word(req: Request, res: Response) {}
+
+// =====================
+// Passer le tour (joueur devinant)
+// =====================
+export async function skip_turn(req: Request, res: Response) {}
+
+
