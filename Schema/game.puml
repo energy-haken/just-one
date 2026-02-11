@@ -14,11 +14,16 @@ class JustOne{
 ' package view{}
 
 class Mot{
-    libelleFR : String
-    libelleEN : String
-    libelleDE : String
-    libelleES : String
-    libelleIT : String
+    - libelleFR : String
+    - libelleEN : String
+    - libelleDE : String
+    - libelleES : String
+    - libelleIT : String
+    + getFR() : String
+    + getEN() : String
+    + getDE() : String
+    + getES() : String
+    + getIT() : String
 }
 
 class Carte{
