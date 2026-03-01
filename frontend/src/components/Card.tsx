@@ -1,19 +1,17 @@
 import CardFront from "../assets/card_front.svg";
 import CardBack from "../assets/card_back.svg";
+import type {Carte} from "../types/Carte.ts";
 
 type Props = {
-    words: string[];
+    carte: Carte
     facecache?: boolean;
     className?: string;
+    onWordClick?: (motId: number) => Promise<void>;
 };
 
-export default function Card({
-                                 words,
-                                 facecache = true,
-                                 className = ""
-                             }: Props) {
+export default function Card({carte, facecache = true, className = "", onWordClick}: Props) {
 
-    if (!words || words.length < 5) {
+    if (!carte.mots || carte.mots.length < 5) {
         return <div>Carte invalide</div>;
     }
 
@@ -44,11 +42,17 @@ export default function Card({
             />
 
             <div className="absolute inset-0 flex flex-col items-center py-[2%]">
-                <Word text={words[0]} position={1} />
-                <Word text={words[1]} position={2} />
-                <Word text={words[2]} position={3} />
-                <Word text={words[3]} position={4} />
-                <Word text={words[4]} position={5} />
+                {carte.mots.map((mot, index) => (
+                    <Word
+                        key={index}
+                        text={
+                           mot.mot
+
+                        }
+                        onClick={() => onWordClick?.(mot.id)}
+                    />
+                ))}
+
             </div>
         </div>
     );
@@ -56,16 +60,17 @@ export default function Card({
 
 interface WordProps {
     text: string;
-    position: number;
+    onClick?: () => void;
 }
 
-function Word({ text }: WordProps) {
+function Word({ text , onClick}: WordProps) {
     return (
         <div
             className="w-[80%] flex items-center justify-center"
             style={{
                 height: '20%',
             }}
+            onClick={onClick}
         >
             <h1
                 className="text-center font-bold text-black w-full"

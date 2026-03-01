@@ -82,3 +82,42 @@ export async function get_all(req: Request, res: Response) {
     }
 }
 
+// =====================
+// Se connecter a un compte, renvoie l'id du compte (potentiellement a changé)
+// =====================
+export async function connect(req: Request, res: Response) {
+    const { pseudo, password } = req.body;
+
+    if (!pseudo || !password) {
+        return res.status(400).json({ error: "Champs manquants" });
+    }
+
+    try {
+        const user = await prisma.player.findUnique({
+            where: { pseudo },
+            select: {
+                id: true,
+                password: true
+            }
+        });
+
+        if (!user) {
+            return res.status(401).json({ error: "Pseudo ou mot de passe incorrect" });
+        }
+
+        const isValid = await bcrypt.compare(password, user.password);
+
+        if (!isValid) {
+            return res.status(401).json({ error: "Pseudo ou mot de passe incorrect" });
+        }
+
+        return res.status(200).json({ id: user.id });
+
+    } catch (error: any) {
+        console.error("Erreur connect:", error);
+        return res.status(500).json({
+            error: "Erreur serveur",
+            details: error.message
+        });
+    }
+}

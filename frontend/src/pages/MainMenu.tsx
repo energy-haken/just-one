@@ -4,9 +4,6 @@ import { BigButton } from "../components/BigButton.tsx";
 import SmallLink from "../components/SmallLink.tsx";
 import {useNavigate} from "react-router-dom";
 
-
-
-
 export default function MainMenu() {
     const navigate = useNavigate();
     const mockGames = [

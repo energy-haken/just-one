@@ -1,12 +1,12 @@
 import Signup from './pages/Signup';
 import Signin from './pages/Signin';
-import Game from "./pages/Game.tsx";
+import Game from "./pages/Game/Game.tsx";
 import Profile from "./pages/Profile.tsx";
 import Leaderboard from "./pages/Leaderboard.tsx";
 import Settings from "./pages/Settings.tsx";
 import MainMenu from "./pages/MainMenu.tsx";
-import PreGame from "./pages/PreGame.tsx";
-import GameConfig from "./pages/GameConfig.tsx";
+import PreGame from "./pages/Game/PreGame.tsx";
+import GameConfig from "./pages/Game/GameConfig.tsx";
 
 const routes = [
   { path: '/', element: Signup },

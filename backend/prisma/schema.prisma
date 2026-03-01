@@ -26,12 +26,14 @@ model Mot {
   carteId        Int?
   themes         Dictionnaire @relation(fields: [dictionnaireId], references: [id])
   dictionnaireId Int
+  manches        Manche[]
 }
 
 model Carte {
-  id    Int    @id @default(autoincrement())
-  mots  Mot[]
-  decks Deck[]
+  id      Int      @id @default(autoincrement())
+  mots    Mot[]
+  decks   Deck[]
+  manches Manche[]
 }
 
 model Deck {
@@ -57,6 +59,45 @@ model Partie {
   iaPlayer      Boolean // 0 = Non , 1 = Oui
   codePartie    Int          @unique
   players       Player[]
+  score         Int          @default(0)
+  manches       Manche[]
+}
+
+enum MancheStatus {
+  CHOIX_MOT
+  CHOIX_INDICE
+  DEVINEUR
+  TERMINE
+}
+
+model Manche {
+  id            Int          @id @default(autoincrement())
+  partie        Partie       @relation(fields: [partieId], references: [id])
+  partieId      Int
+  carte         Carte        @relation(fields: [carteId], references: [id])
+  carteId       Int
+  motMystere    Mot?         @relation(fields: [motMystereId], references: [id])
+  motMystereId  Int?
+  joueurActif   Player       @relation(fields: [joueurActifId], references: [id])
+  joueurActifId Int
+  devineurId    Int?
+  motPropose    String?
+  estCorrect    Boolean?
+  indices       Indice[]
+  numero        Int // 1 à 13
+  status        MancheStatus @default(CHOIX_MOT)
+
+  @@unique([partieId, numero])
+}
+
+model Indice {
+  id       Int     @id @default(autoincrement())
+  contenu  String
+  elimine  Boolean @default(false)
+  auteur   Player  @relation(fields: [auteurId], references: [id])
+  auteurId Int
+  manche   Manche  @relation(fields: [mancheId], references: [id])
+  mancheId Int
 }
 
 enum PlayerType {
@@ -75,4 +116,7 @@ model Player {
   nbIndiceValide Int        @default(0)
   nbVictoires    Int        @default(0)
   parties        Partie[]
+
+  indices Indice[]
+  manches Manche[]
 }

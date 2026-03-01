@@ -1,7 +1,7 @@
 import { useState } from "react";
-import BackButton from "../components/BackButton.tsx";
-import SmallLink from "../components/SmallLink.tsx";
-import BackgroundTriangles from "../components/BackTriangles.tsx";
+import BackButton from "../../components/BackButton.tsx";
+import SmallLink from "../../components/SmallLink.tsx";
+import BackgroundTriangles from "../../components/BackTriangles.tsx";
 import {useNavigate} from "react-router-dom";
 
 export default function GameConfig() {

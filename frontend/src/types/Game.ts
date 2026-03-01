@@ -1,0 +1,35 @@
+import type {Player} from "./Joueur.ts";
+import type {Mot, Indice} from "./Mot.ts";
+export type GamePhase =
+    | "LOADING"
+    | "CHOIX_MOT"
+    | "CHOIX_INDICE"
+    | "DEVINEUR"
+    | "TERMINE"
+    | "RESULTAT"
+    | "ERROR";
+
+export interface Manche {
+    devineurId: number;
+    numero: number;
+    joueurActif: Player;
+    devineur: Player | null;
+    players: Player[];
+    mots: { id: number; mot: string }[];
+    motChoisi: Mot | null;
+    indices: Indice[];
+    status: GamePhase;
+}
+
+export interface GameState {
+    phase: GamePhase;
+    manche: Manche | null;
+    error: string | null;
+}
+
+export interface GuessResult {
+    correct: boolean;
+    delta: number;
+    motMystere?: string;
+}
+

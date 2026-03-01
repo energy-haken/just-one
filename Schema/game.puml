@@ -14,11 +14,8 @@ package model{}
 package view{}
 
 class Mot{
-    libelleFR : String
-    libelleEN : String
-    libelleDE : String
-    libelleES : String
-    libelleIT : String
+    id : Integer
+    mot : String
 }
 
 class Carte{
@@ -141,6 +138,51 @@ class IAMoyenne extends JoueurIA{
 class IADifficile extends JoueurIA{
     + proposerIndice() : String
 }
+
+class Deck{
+    - idDeck : Integer
+    - cartes : Carte[*]
+    + <<creates>> Deck()
+    + getCartes() : Carte[*]
+    + ajouterCarte(carte : Carte)
+}
+
+class Manche{
+    - idManche : Integer
+    - numero : Integer
+    - joueurActif : Joueur
+    - carte : Carte
+    - motMystere : Mot
+    - motPropose : String
+    - estCorrect : Boolean
+    - indices : Indice[*]
+    + <<creates>> Manche(numero : Integer, joueurActif : Joueur, carte : Carte)
+    + getMotMystere() : Mot
+    + getMotPropose() : String
+    + getEstCorrect() : Boolean
+    + addIndice(indice : Indice)
+}
+
+class Indice{
+    - idIndice : Integer
+    - contenu : String
+    - elimine : Boolean
+    - auteur : Joueur
+    + <<creates>> Indice(contenu : String, auteur : Joueur)
+    + getContenu() : String
+    + getElimine() : Boolean
+}
+
+
+Partie o-> Deck : possède >
+Deck o-> "*\n-cartes" Carte : contient >
+Manche o-> Carte : utilise >
+Manche o-> Joueur : joueur actif >
+Manche o-> Mot : mot mystère >
+Manche o-> "*\n-indices" Indice : contient >
+Indice o-> Joueur : auteur >
+
+Partie o-> "*\n-manches" Manche : contient >
 
 IAFactory .l.> JoueurIA : <<uses>>
 Partie o-l-> IAFactory : génère des joueurs à partir >
