@@ -3,14 +3,43 @@ import JSLogo from "../assets/title_no_back.svg";
 import { BigButton } from "../components/BigButton.tsx";
 import SmallLink from "../components/SmallLink.tsx";
 import {useNavigate} from "react-router-dom";
+import {useEffect, useState} from "react";
 
 export default function MainMenu() {
     const navigate = useNavigate();
-    const mockGames = [
-        { id: 1, name: "OnVaGagnerCettePartie" },
-        { id: 2, name: "PartieTest42" },
-        { id: 3, name: "DonjonHardcoreAvecPaulEtJulie" },
-    ];
+    const [error, setError] = useState("");
+    const playerId = Number(localStorage.getItem("playerId"));
+    const [games, setGames] = useState<any[]>([]);
+
+    useEffect(() => {
+        const fetchGames = async () => {
+
+            if (!playerId) {
+                setError("Veuillez vous connecter");
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://83.192.33.222:3000/users/${playerId}/games`);
+
+                const data = await response.json();
+                console.log(data);
+                if (!response.ok) {
+                    setError(data.error || "Erreur de connexion");
+                    return;
+                }
+
+                setGames(data);
+                localStorage.setItem("playerGames", JSON.stringify(data));
+
+            } catch (err) {
+                console.error(err);
+                setError("Erreur serveur");
+            }
+        };
+
+        fetchGames();
+    }, [playerId]);
 
     return (
         <>
@@ -29,18 +58,24 @@ export default function MainMenu() {
                 <h1 className="text-2xl mb-4">Parties en cours</h1>
 
                 <div className="flex flex-col gap-3 max-h-[60vh] overflow-y-auto">
-                    {mockGames.length === 0 ? (
+                    {games !== null ? (
+
+
+                    games.length === 0 ? (
                         <p className="opacity-60">Aucune partie en cours</p>
                     ) : (
-                        mockGames.map(game => (
+                        games.map(game => (
                             <GameHistory
                                 key={game.id}
-                                name={game.name}
-                                onJoin={() => console.log("Rejoindre", game.id)}
+                                name={game.nomPartie}
+                                onJoin={() => navigate(`/game/${game.codePartie}`)}
                             />
                         ))
-                    )}
+                    )
+                    ): (<p className="opacity-60">Aucune parties trouvé</p>)
+                    }
                 </div>
+                <p>{error}</p>
             </div>
 
         </>

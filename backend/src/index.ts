@@ -11,7 +11,23 @@ const app = express();
 const port = 3000;
 
 
-app.use(cors());
+app.use(cors({
+    origin: [
+        "http://localhost",
+        "http://localhost:3000",
+        "http://localhost:5173",
+        "capacitor://localhost",
+        "ionic://localhost",
+        "http://83.192.33.222:3000",
+        "http://83.192.33.222:5173",
+        "*"
+    ],
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "x-player-id"],
+    credentials: true
+}));
+app.options('/{*splat}', cors()); // ✅ Syntaxe Express 5
+
 app.use(express.json());
 app.get('/', (req: Request, res: Response) => {
     res.send('Hello World!');
@@ -28,7 +44,7 @@ app.route('/users')
 
 app.post('/connect', user.connect)
 
-app.get("/users/:id/games", parties.get_games);
+app.get("/users/:playerId/games", parties.get_games);
 
 
 app.get('/dico/:theme', mots.get_dictionnaire)

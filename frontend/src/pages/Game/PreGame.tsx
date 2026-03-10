@@ -50,7 +50,7 @@ export default function PreGame() {
 
     return (
         <>
-            <BackButton text="Retour" />
+            <BackButton />
             <img src={JSLogo} className="logo" alt="Just One logo" />
 
             <div className="flex flex-row justify-center items-center gap-2.5 p-6">

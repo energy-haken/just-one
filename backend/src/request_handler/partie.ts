@@ -528,14 +528,28 @@ export async function get_manche(req: Request, res: Response) {
             });
 
             const playersToGiveIndice = partie.players.filter(p => p.id !== manche.devineurId);
-            const uniqueByPlayer = new Map<number, any>();
+
+
+            const indicesParJoueur = partie.nombreJoueurs <= 4 ? 2 : 1;
+            const indicesRequis = playersToGiveIndice.length * indicesParJoueur;
+
+            const uniqueByPlayer = new Map<number, any[]>();
             indicesFrais
                 .filter(i => !i.elimine)
-                .forEach(i => uniqueByPlayer.set(i.auteurId, i));
+                .forEach(i => {
+                    if (!uniqueByPlayer.has(i.auteurId)) uniqueByPlayer.set(i.auteurId, []);
+                    uniqueByPlayer.get(i.auteurId)!.push(i);
+                });
 
-            console.log(`Manche ${manche.id}: ${uniqueByPlayer.size}/${playersToGiveIndice.length} indices reçus`);
+            // Vérifie que chaque joueur a donné assez d'indices
+            const tousOntDonne = playersToGiveIndice.every(p =>
+                (uniqueByPlayer.get(p.id)?.length ?? 0) >= indicesParJoueur
+            );
 
-            if (uniqueByPlayer.size >= playersToGiveIndice.length) {
+            const totalIndices = [...uniqueByPlayer.values()].flat().length;
+            console.log(`Manche ${manche.id}: ${totalIndices}/${indicesRequis} indices reçus`);
+
+            if (tousOntDonne) {
                 await eliminateDuplicates(manche.id);
                 await prisma.manche.update({
                     where: { id: manche.id },
@@ -598,6 +612,7 @@ function format_manche_response(manche: any, players: any[]) {
             id: i.id, contenu: i.contenu, auteurId: i.auteurId, elimine: i.elimine
         })) || [],
         players: players.map(p => ({ id: p.id, pseudo: p.pseudo })),
+        nombreJoueurs: players.length,
         status: manche.status
     };
 }

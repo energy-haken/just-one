@@ -22,13 +22,15 @@ export default function Signin() {
     try {
       const response = await fetch("http://83.192.33.222:3000/connect", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pseudo, password })
       });
 
-      const data = await response.json();
+      const text = await response.text();
+      console.log("HTTP STATUS:", response.status);
+      console.log("RESPONSE BODY:", text);
+
+      const data = JSON.parse(text);
 
       if (!response.ok) {
         setError(data.error || "Erreur de connexion");
@@ -36,12 +38,11 @@ export default function Signin() {
       }
 
       localStorage.setItem("playerId", data.id);
-      console.log(data);
       navigate("/menu");
 
-    } catch (err) {
-      console.error(err);
-      setError("Erreur serveur");
+    } catch (err: unknown) {
+      console.error("NETWORK ERROR:", err);
+      setError("Erreur serveur : " + String(err));
     }
   };
 

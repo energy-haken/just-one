@@ -10,6 +10,7 @@ export type GamePhase =
     | "ERROR";
 
 export interface Manche {
+    nombreJoueurs: number;
     devineurId: number;
     numero: number;
     joueurActif: Player;

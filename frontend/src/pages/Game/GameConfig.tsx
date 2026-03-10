@@ -49,7 +49,7 @@ export default function GameConfig() {
 
     return (
         <>
-            <BackButton text={"Retour"} />
+            <BackButton />
             <BackgroundTriangles count={20} positioning={"aligned"} />
             <SmallLink id={1} text={"Configuration"} className="text-[4rem] absolute left-50 top-2.5" textcolor={"#7C4A0E"} />
 

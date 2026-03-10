@@ -117,7 +117,10 @@ export default function Game() {
     const isResultatPhase = effectivePhase === "RESULTAT";
 
     const canGiveIndice     = (localPhase === null && state.phase === "CHOIX_INDICE") && !isDevineur;
-    const alreadyGaveIndice = manche.indices?.some((i: Indice) => i.auteurId === playerId);
+    const indicesSent = manche.indices?.filter(i => i.auteurId === playerId).length ?? 0;
+    const indicesRequis = manche.nombreJoueurs <= 4 ? 2 : 1; // ou passe nombreJoueurs en prop
+    const alreadyGaveIndice = indicesSent >= indicesRequis;
+    const waitingForSecond = indicesSent === 1 && indicesRequis === 2;
 
     return (
         <div className="flex flex-col items-center gap-6 p-6 pr-64 pb-32">
@@ -196,8 +199,13 @@ export default function Game() {
 
                     {canGiveIndice ? (
                         alreadyGaveIndice
-                            ? <p className="text-green-600 font-medium">Indice envoyé, en attente des autres…</p>
+                            ? <p className="text-green-600 font-medium">Indices envoyés, en attente des autres…</p>
                             : <>
+                                {waitingForSecond && (
+                                    <p className="text-blue-500 font-medium mb-2">
+                                        1er indice envoyé ! Entre ton 2ème indice :
+                                    </p>
+                                )}
                                 <input
                                     value={indice}
                                     onChange={e => setIndice(e.target.value)}
@@ -213,19 +221,7 @@ export default function Game() {
                         <p className="text-gray-500 italic">Les autres préparent leurs indices pour toi…</p>
                     ) : null}
 
-                    {!isDevineur && manche.indices?.length > 0 && (
-                        <div className="mt-4 w-full">
-                            <h3 className="font-semibold mb-1">Indices reçus :</h3>
-                            <ul className="space-y-1">
-                                {manche.indices.map((i: Indice) => (
-                                    <li key={i.id} className={`text-sm ${i.elimine ? "line-through text-gray-400" : ""}`}>
-                                        {i.contenu}{i.elimine ? " (doublon)" : ""}
-                                        {" — "}{players.find(p => p.id === i.auteurId)?.pseudo ?? "?"}
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    )}
+
                 </div>
             )}
 
