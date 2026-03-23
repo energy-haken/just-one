@@ -1,7 +1,8 @@
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import * as mots from "./request_handler/mots.ts"
-import * as parties from "./request_handler/partie.ts"
+import * as parties from "./request_handler/partie/partie.ts"
+import * as manche from "./request_handler/partie/manche.ts"
 import * as user from "./request_handler/user.ts"
 import cors from "cors"
 import 'dotenv/config'
@@ -26,7 +27,7 @@ app.use(cors({
     allowedHeaders: ["Content-Type", "Authorization", "x-player-id"],
     credentials: true
 }));
-app.options('/{*splat}', cors()); // ✅ Syntaxe Express 5
+app.options('/{*splat}', cors());
 
 app.use(express.json());
 app.get('/', (req: Request, res: Response) => {
@@ -42,6 +43,11 @@ app.route('/users')
     .get(user.get_all)
     .post(user.create_user)
 
+app.route('/users/:id')
+    .get(user.get_one)
+    .put(user.modify_user)
+
+
 app.post('/connect', user.connect)
 
 app.get("/users/:playerId/games", parties.get_games);
@@ -56,11 +62,10 @@ app.get("/deck" , mots.get_deck) ;
 app.post("/parties/new", parties.create_partie)
 app.post("/parties/join", parties.join_game)
 
-app.post("/parties/first-card", parties.get_first_card)
-app.post("/parties/choose-word", parties.choose_word)
-app.post("/parties/choose-indice", parties.choose_indice)
-app.post("/parties/check-word", parties.check_valid_word)
-app.post("/parties/skip", parties.skip_turn)
-app.post("/parties/check-indice", parties.check_indice)
-app.post("/parties/get-manche" , parties.get_manche)
+app.post("/parties/choose-word", manche.choose_word)
+app.post("/parties/choose-indice", manche.choose_indice)
+app.post("/parties/check-word", manche.check_valid_word)
+app.post("/parties/skip", manche.skip_turn)
+app.post("/parties/check-indice", manche.check_indice)
+app.post("/parties/get-manche" , manche.get_manche)
 app.get("/parties", parties.get_all_games)

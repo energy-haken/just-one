@@ -1,290 +1,9 @@
 import type { Request, Response } from 'express';
-import {prisma} from "../prisma.js";
+import {prisma} from "../../prisma.js";
+import {applyPointsIndice, applyPointsToPartie} from "./points.js"
 
 // =====================
-// Créer une partie (Nom, NbJoueurs, Visibilité, Mode de jeu, Présence de Joueurs IA..)
-// =====================
-export async function create_partie(req: Request, res: Response) {
-    const { nomPartie, nbJoueurs, visibility, mode, joueurIa } = req.body;
-
-    const NB_CARTES = 13;
-    const TOTAL_MOTS = NB_CARTES * 5;
-    const MAX_TRIES = 10;
-
-    if(!nomPartie) {return res.status(400).json({ error: 'nomPartie manquant' });}
-    if(nbJoueurs == null) {return res.status(400).json({ error: 'nbJoueurs manquant' });}
-    if(visibility == null) {return res.status(400).json({ error: 'visibility manquant' });}
-    if(mode == null) {return res.status(400).json({ error: 'mode manquant' });}
-    if(joueurIa == null) {return res.status(400).json({ error: 'joueurIa manquant' });}
-
-    try {
-        const mots = await prisma.$queryRaw<{ id: number }[]>
-            `SELECT id FROM "Mot" ORDER BY RANDOM() LIMIT ${TOTAL_MOTS}`;
-
-        if (mots.length < TOTAL_MOTS) {
-            return res.status(500).json({ error: 'Pas assez de mots en base' });
-        }
-
-        for (let attempt = 1; attempt <= MAX_TRIES; attempt++) {
-            const codePartie = Math.floor(10000 + Math.random() * 90000);
-
-            try {
-                const newGame = await prisma.partie.create({
-                    data: {
-                        codePartie,
-                        nomPartie,
-                        nombreJoueurs: nbJoueurs,
-                        mode: Boolean(mode),
-                        visibility: Boolean(visibility),
-                        iaPlayer: Boolean(joueurIa),
-                        pioche: {
-                            create: {
-                                cartes: {
-                                    create: Array.from({ length: NB_CARTES }).map((_, i) => ({
-                                        mots: {
-                                            connect: mots
-                                                .slice(i * 5, i * 5 + 5)
-                                                .map(m => ({ id: m.id }))
-                                        }
-                                    }))
-                                }
-                            }
-                        }
-                    }
-                });
-
-                return res.status(201).json(newGame);
-
-            } catch (err: any) {
-                if (err.code === 'P2002' && err.meta?.target?.includes('codePartie')) {
-                    console.warn(`Collision codePartie (${codePartie}), tentative ${attempt}`);
-                    continue;
-                }
-                throw err;
-            }
-        }
-
-        return res.status(500).json({
-            error: 'Impossible de générer un code de partie unique'
-        });
-
-    } catch (error: any) {
-        console.error('Erreur create_partie:', error);
-        return res.status(500).json({
-            error: 'Impossible de créer la partie',
-            details: error.message
-        });
-    }
-}
-
-// =====================
-// Rejoindre une partie (ajoute un joueur si la partie n'est pas pleine)
-// Si le joueur est déjà dans la partie, ne fait rien
-// =====================
-export async function join_game(req: Request, res: Response) {
-    const { codePartie, playerId } = req.body;
-
-    if(codePartie == null) {return res.status(400).json({ error: 'codePartie manquant' });}
-    if(playerId == null) {return res.status(400).json({ error: 'playerId manquant' });}
-
-    try {
-        const partie = await prisma.partie.findUnique({
-            where: { codePartie },
-            include: { players: true }
-        });
-
-        if (!partie) {
-            return res.status(404).json({ error: 'Partie introuvable' });
-        }
-
-        const player = await prisma.player.findUnique({
-            where: { id: playerId }
-        });
-
-        if (!player) {
-            return res.status(404).json({ error: 'Joueur introuvable' });
-        }
-
-        const alreadyInGame = partie.players.some(p => p.id === playerId);
-
-        if (alreadyInGame) {
-            return res.status(200).json({
-                message: 'Joueur déjà dans la partie',
-                codePartie: partie.codePartie,
-                joueurs: partie.players.length,
-                maxJoueurs: partie.nombreJoueurs
-            });
-        }
-
-        if (partie.players.length >= partie.nombreJoueurs) {
-            return res.status(403).json({ error: 'Partie pleine' });
-        }
-
-        const updatedPartie = await prisma.partie.update({
-            where: { id: partie.id },
-            data: {
-                players: {
-                    connect: { id: playerId }
-                }
-            },
-            include: { players: true }
-        });
-
-        return res.status(200).json({
-            message: 'Joueur ajouté à la partie',
-            codePartie: updatedPartie.codePartie,
-            joueurs: updatedPartie.players.length,
-            maxJoueurs: updatedPartie.nombreJoueurs
-        });
-
-    } catch (error: any) {
-        console.error('Erreur join_game:', error);
-        return res.status(500).json({
-            error: 'Impossible de rejoindre la partie',
-            details: error.message
-        });
-    }
-}
-
-// =====================
-// Récupérer toutes les parties (en cours/terminées/...)
-// =====================
-export async function get_all_games(req: Request, res: Response) {
-    const { status, visibility, mode } = req.query;
-
-    try {
-        const parties = await prisma.partie.findMany({
-            where: {
-                status: status ? status as any : undefined,
-                visibility: visibility != null ? Boolean(Number(visibility)) : undefined,
-                mode: mode != null ? Boolean(Number(mode)) : undefined
-            },
-            include: {
-                players: {
-                    select: {
-                        id: true,
-                        pseudo: true,
-                        email:true,
-                        role:true
-                    }
-                }
-            },
-            orderBy: {
-                id: 'desc'
-            }
-        });
-
-        return res.status(200).json(parties);
-
-    } catch (error: any) {
-        console.error('Erreur get_all_games:', error);
-        return res.status(500).json({
-            error: 'Impossible de récupérer les parties',
-            details: error.message
-        });
-    }
-}
-
-
-
-// =====================
-// Récupérer toutes les parties d'un joueur
-// =====================
-export async function get_games(req: Request, res: Response) {
-    const { playerId } = req.params;
-
-    if(playerId == null) {
-        return res.status(400).json({ error: 'playerId manquant' });
-    }
-
-    try {
-        const player = await prisma.player.findUnique({
-            where: { id: Number(playerId) },
-            include: {
-                parties: {
-                    include: {
-                        players: {
-                            select: {
-                                id: true,
-                                pseudo: true,
-                                email:true,
-                                role:true
-                            }
-                        }
-                    },
-                    orderBy: {
-                        id: 'desc'
-                    }
-                }
-            }
-        });
-
-        if (!player) {
-            return res.status(404).json({ error: 'Joueur introuvable' });
-        }
-
-        return res.status(200).json(player.parties);
-
-    } catch (error: any) {
-        console.error('Erreur get_games:', error);
-        return res.status(500).json({
-            error: 'Impossible de récupérer les parties du joueur',
-            details: error.message
-        });
-    }
-}
-
-// =====================
-// Récupérer la première carte du Deck
-// =====================
-export async function get_first_card(req: Request, res: Response) {
-    const { codePartie } = req.body;
-    if (!codePartie) return res.status(400).json({ error: "codePartie manquant" });
-
-    try {
-        const partie = await prisma.partie.findUnique({
-            where: { codePartie },
-            include: {
-                players: true,
-                manches: {
-                    orderBy: { numero: "asc" },
-                    include: {
-                        carte: { include: { mots: true } },
-                        motMystere: true,
-                        indices: true
-                    }
-                },
-            },
-        });
-
-        if (!partie) return res.status(404).json({ error: "Partie introuvable" });
-
-        const manche = partie.manches[partie.manches.length - 1];
-
-        if (!manche) {
-            return res.status(200).json({ message: "Aucune manche en cours, il faut démarrer la manche", status: "NO_MANCHES" });
-        }
-
-        return res.status(200).json({
-            numero: manche.numero,
-            joueurActif: {
-                id: manche.joueurActifId,
-                pseudo: partie.players.find(p => p.id === manche.joueurActifId)?.pseudo,
-            },
-            mots: manche.carte.mots.map(m => ({ id: m.id, mot: m.mot })),
-            motChoisi: null,
-            indices: manche.indices.map(i => ({ id: i.id, contenu: i.contenu, auteurId: i.auteurId })),
-            status: manche.status,
-        });
-
-    } catch (err: any) {
-        console.error("Erreur get_first_card:", err);
-        return res.status(500).json({ error: err.message });
-    }
-}
-
-// =====================
-// Choisir un mot sur la carte affiché (get_first_card)
+// Choisir un mot sur la carte affiché
 // =====================
 export async function choose_word(req: Request, res: Response) {
     const playerId = Number(req.headers["x-player-id"]);
@@ -349,20 +68,44 @@ async function eliminateDuplicates(mancheId: number) {
 // A update avec les phases de manches
 // =====================
 export async function skip_turn(req: Request, res: Response) {
-    const { mancheId } = req.body;
+    const { codePartie } = req.body;
 
-    const manche = await prisma.manche.findUnique({
-        where: { id: mancheId }
-    });
+    if (!codePartie) return res.status(400).json({ error: "codePartie manquant" });
 
-    if (!manche) return res.status(404).json({ error: "Manche introuvable" });
+    try {
+        const partie = await prisma.partie.findUnique({
+            where: { codePartie },
+            include: {
+                manches: { orderBy: { id: "desc" }, take: 1 }
+            }
+        });
 
-    await prisma.partie.update({
-        where: { id: manche.partieId },
-        data: { score: { decrement: 1 }}
-    });
+        if (!partie || !partie.manches.length)
+            return res.status(404).json({ error: "Manche introuvable" });
 
-    return res.json({ message: "Tour passé (-1 point)" });
+        const manche = partie.manches[0];
+
+        if (!manche) {
+            return res.status(400).json({ error: "Manche introuvable" });
+        }
+
+        if (manche.status !== "DEVINEUR")
+            return res.status(400).json({ error: "Ce n'est pas la phase de devination" });
+
+        await prisma.manche.update({
+            where: { id: manche.id },
+            data: { status: "TERMINE", motPropose: null, estCorrect: false }
+        });
+
+        // -1 sur les points des joueurs (pénalité skip)
+        await applyPointsToPartie(partie.id, -1);
+
+        return res.json({ message: "Tour passé, manche terminée" });
+
+    } catch (err: any) {
+        console.error("Erreur skip_turn:", err);
+        return res.status(500).json({ error: "Erreur serveur" });
+    }
 }
 
 
@@ -381,6 +124,10 @@ export async function choose_indice(req: Request, res: Response) {
     if (!partie || !partie.manches.length) return res.status(404).json({ error: "Manche introuvable" });
 
     const manche = partie.manches[partie.manches.length - 1];
+
+    if (!manche) {
+        return res.status(400).json({ error: "Manche introuvable" });
+    }
 
     if (manche.devineurId === playerId)
         return res.status(403).json({ error: "Le devineur ne peut pas donner d'indice" });
@@ -414,18 +161,24 @@ export async function check_indice(req: Request, res: Response) {
     if (!partie || !partie.manches.length) return res.status(404).json({ error: "Manche introuvable" });
 
     const manche = partie.manches[0];
+    if (!manche) {
+        return res.status(400).json({ error: "Manche introuvable" });
+    }
     await eliminateDuplicates(manche.id);
 
     const validIndices = await prisma.indice.findMany({
         where: { mancheId: manche.id, elimine: false }
     });
 
+
+
     return res.json(validIndices);
 }
 
 
+
 // =====================
-// Valide le mot du devineur par rapport au mot chosie
+// Valide le mot du devineur par rapport au mot choisi
 // =====================
 export async function check_valid_word(req: Request, res: Response) {
     const playerId = Number(req.headers["x-player-id"]);
@@ -450,6 +203,10 @@ export async function check_valid_word(req: Request, res: Response) {
 
         const manche = partie.manches[0];
 
+        if (!manche) {
+            return res.status(400).json({ error: "Manche introuvable" });
+        }
+
         if (manche.devineurId !== playerId)
             return res.status(403).json({ error: "Tu n'es pas le devineur" });
 
@@ -462,16 +219,45 @@ export async function check_valid_word(req: Request, res: Response) {
 
         const points = correct ? 1 : -2;
 
-
-        await prisma.partie.update({
-            where: { id: partie.id },
-            data: { score: { increment: points } }
-        });
+        if (correct) {
+            await prisma.partie.update({
+                where: { id: partie.id },
+                data: { score: { increment: 1 } }
+            });
+        }
 
         await prisma.manche.update({
             where: { id: manche.id },
             data: { motPropose: proposition, estCorrect: correct }
         });
+
+        await applyPointsToPartie(partie.id, points);
+
+        if (correct) {
+            await prisma.player.update({
+                where: { id: playerId },
+                data: { nbMotsTrouve: { increment: 1 } },
+            });
+        }
+
+
+        if (!correct) {
+            await prisma.manche.update({
+                where: { id: manche.id },
+                data: { status: "TERMINE" }
+            });
+
+            await prisma.manche.create({
+                data: {
+                    numero: manche.numero + 1,
+                    status: "TERMINE",
+                    partie:      { connect: { id: partie.id } },
+                    carte:       { connect: { id: manche.carteId } },
+                    joueurActif: { connect: { id: manche.joueurActifId } },
+                    devineurId:  manche.devineurId,
+                }
+            });
+        }
 
         return res.json({ correct, points });
 
@@ -518,8 +304,11 @@ export async function get_manche(req: Request, res: Response) {
         }
 
         let manche = partie.manches[partie.manches.length - 1];
-       // console.log("manche retournée id:", manche.id, "| nb indices:", manche.indices.length);
-      //  console.log("toutes les manches:", partie.manches.map(m => ({ id: m.id, status: m.status, numero: m.numero })));
+        if (!manche) {
+            return res.status(400).json({ error: "Manche introuvable" });
+        }
+        // console.log("manche retournée id:", manche.id, "| nb indices:", manche.indices.length);
+        //  console.log("toutes les manches:", partie.manches.map(m => ({ id: m.id, status: m.status, numero: m.numero })));
 
         if (manche.status === "CHOIX_INDICE") {
 
@@ -551,6 +340,15 @@ export async function get_manche(req: Request, res: Response) {
 
             if (tousOntDonne) {
                 await eliminateDuplicates(manche.id);
+
+                // Récupère les indices valides après élimination
+                const indicesValides = await prisma.indice.findMany({
+                    where: { mancheId: manche.id, elimine: false }
+                });
+
+                // Donne les points une seule fois au passage en DEVINEUR
+                await Promise.all(indicesValides.map(indice => applyPointsIndice(indice.id)));
+
                 await prisma.manche.update({
                     where: { id: manche.id },
                     data: { status: "DEVINEUR" }
@@ -574,16 +372,55 @@ export async function get_manche(req: Request, res: Response) {
 
         if (manche.status === "TERMINE") {
             const nouvelleManche = await start_manche_if_ready(codePartie);
+
             if (nouvelleManche) {
-                // Recharge avec carte et mots
                 const mancheComplete = await prisma.manche.findUnique({
                     where: { id: nouvelleManche.id },
                     include: { carte: { include: { mots: true } }, indices: true, motMystere: true }
                 });
+
+                if (!mancheComplete)
+                    return res.status(404).json({ error: "Manche complète introuvable" });
+
                 return res.json(format_manche_response(mancheComplete, partie.players));
             }
 
-            return res.json({ status: "PARTIE_TERMINEE", score: partie.score });
+            const partieFinal = await prisma.partie.findUnique({
+                where: { id: partie.id }
+            });
+
+            const scoreFinal = partieFinal?.score ?? 0;
+            const victoire = scoreFinal > 6;
+
+            // partie.status = celui chargé AVANT start_manche_if_ready
+            // donc encore EN_COURS si c'est la première fois qu'on arrive ici
+            if (partie.status === "EN_COURS") {
+                await prisma.partie.update({
+                    where: { id: partie.id },
+                    data: { status: "TERMINE" }
+                });
+
+                if (victoire) {
+                    await Promise.all(
+                        partie.players.map(player =>
+                            prisma.player.update({
+                                where: { id: player.id },
+                                data: { nbVictoires: { increment: 1 } }
+                            })
+                        )
+                    );
+                }
+            }
+
+            return res.json({
+                status: "PARTIE_TERMINEE",
+                score: scoreFinal,
+                scoreMax: 13,
+                victoire,
+                message: victoire
+                    ? `Victoire ! Vous avez terminé avec ${scoreFinal}/13`
+                    : `Défaite. Vous avez terminé avec ${scoreFinal}/13`
+            });
         }
 
         return res.json(format_manche_response(manche, partie.players));
@@ -634,13 +471,13 @@ export async function start_manche_if_ready(codePartie: number) {
     }
 
     const mancheEnCours = partie.manches.find(m => m.status !== "TERMINE");
-   // console.log("start_manche_if_ready - mancheEnCours:", mancheEnCours?.id, mancheEnCours?.status);
-  //  console.log("start_manche_if_ready - toutes manches:", partie.manches.map(m => ({ id: m.id, status: m.status, numero: m.numero })));
+    // console.log("start_manche_if_ready - mancheEnCours:", mancheEnCours?.id, mancheEnCours?.status);
+    //  console.log("start_manche_if_ready - toutes manches:", partie.manches.map(m => ({ id: m.id, status: m.status, numero: m.numero })));
     if (mancheEnCours) return mancheEnCours;
 
     const mancheNumero = partie.manches.length;
     if (mancheNumero >= partie.pioche.cartes.length) {
-        await prisma.partie.update({ where: { id: partie.id }, data: { status: "TERMINEE" } });
+        await prisma.partie.update({ where: { id: partie.id }, data: { status: "TERMINE" } });
         return null;
     }
 
@@ -655,7 +492,7 @@ export async function start_manche_if_ready(codePartie: number) {
         where: { partieId: partie.id, status: { not: "TERMINE" } }
     });
     if (alreadyExists) return alreadyExists;
-   // console.log("CREATION manche", mancheNumero + 1, "- stack:", new Error().stack?.split('\n')[2]);
+    // console.log("CREATION manche", mancheNumero + 1, "- stack:", new Error().stack?.split('\n')[2]);
 
     try {
         return await prisma.manche.create({

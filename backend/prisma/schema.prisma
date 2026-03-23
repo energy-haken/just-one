@@ -44,7 +44,7 @@ model Deck {
 
 enum PartieStatus {
   EN_COURS
-  TERMINE
+  PARTIE_TERMINEE
 }
 
 model Partie {
@@ -112,6 +112,7 @@ model Player {
   email          String     @unique
   password       String
   role           PlayerType @default(PLAYER)
+  nbPoints       Int        @default(0)
   nbMotsTrouve   Int        @default(0)
   nbIndiceValide Int        @default(0)
   nbVictoires    Int        @default(0)

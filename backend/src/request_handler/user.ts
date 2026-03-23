@@ -70,7 +70,11 @@ export async function get_all(req: Request, res: Response) {
             select: {
                 id: true,
                 pseudo: true,
-                email: true,
+                email: false,
+                nbIndiceValide: true,
+                nbMotsTrouve: true,
+                nbVictoires: true,
+                nbPoints: true
             }
         });
         res.json(users);
@@ -79,6 +83,31 @@ export async function get_all(req: Request, res: Response) {
         res.status(500).json({ error: 'Failed to fetch player', details: error });
     } finally {
         await prisma.$disconnect();
+    }
+}
+
+export async function get_one(req: Request, res: Response) {
+    const playerId = Number(req.headers["x-player-id"]);
+
+    try {
+        const user = await prisma.player.findUnique({
+            where: {id: playerId},
+            select: {
+                id: true,
+                pseudo: true,
+                email: true,
+                password: false,
+                role: true,
+                nbIndiceValide: true,
+                nbMotsTrouve: true,
+                nbVictoires: true
+            }
+        });
+
+        res.json(user);
+    }
+    catch (error: any) {
+        console.error('get_one error:', error);
     }
 }
 
@@ -119,5 +148,56 @@ export async function connect(req: Request, res: Response) {
             error: "Erreur serveur",
             details: error.message
         });
+    }
+}
+
+export async function modify_user(req: Request, res: Response) {
+    const playerId = Number(req.headers["x-player-id"]);
+
+    if (!playerId)
+        return res.status(400).json({ error: "playerId manquant" });
+
+    const { pseudo, email, password } = req.body;
+
+    try {
+        const user = await prisma.player.findUnique({
+            where: { id: playerId },
+        });
+
+        if (!user) {
+            return res.status(404).json({ error: "Utilisateur introuvable" });
+        }
+
+        const dataToUpdate: any = {};
+
+        if (pseudo) dataToUpdate.pseudo = pseudo;
+
+        if (email) dataToUpdate.email = email.toLowerCase();
+
+        if (password) {
+            const hashedPassword = await bcrypt.hash(password, 10);
+            dataToUpdate.password = hashedPassword;
+        }
+
+        const updatedUser = await prisma.player.update({
+            where: { id: playerId },
+            data: dataToUpdate,
+        });
+
+        return res.json({
+            message: "Utilisateur modifié",
+            user: updatedUser,
+        });
+
+    } catch (error: any) {
+        console.error(error);
+
+        if (error.code === "P2002") {
+            return res.status(400).json({
+                error: "Email déjà utilisé",
+            });
+        }
+
+        return res.status(500).json({ error: "Erreur serveur" });
     }
 }

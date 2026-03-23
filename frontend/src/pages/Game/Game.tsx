@@ -11,11 +11,13 @@ import * as api from "./api.ts";
 import IndiceIcon from "../../assets/Indices.svg";
 import DevinerIcon from "../../assets/Deviner.svg";
 import ChooseIcon from "../../assets/Choose.svg";
+import {useNavigate} from "react-router-dom";
 
 export default function Game() {
     const { codePartie } = useParams();
     const playerId = Number(localStorage.getItem("playerId"));
     const codePartieNum = Number(codePartie);
+    const navigate = useNavigate();
 
     const [state, setState] = useState<GameState>({
         phase: "LOADING",
@@ -35,6 +37,17 @@ export default function Game() {
         if (pausePollingRef.current) return;
         try {
             const data = await api.getManche(codePartieNum);
+
+            if (data.status === "PARTIE_TERMINEE") {
+                setState(prev => ({
+                    ...prev,
+                    phase: "PARTIE_TERMINEE",
+                    manche: null,
+                    partieResult: data, // score, victoire, message
+                }));
+                return;
+            }
+
             setState(prev => ({ ...prev, manche: data, phase: data.status }));
         } catch {
             setState(prev => ({ ...prev, error: "Impossible de récupérer la manche", phase: "ERROR" }));
@@ -54,6 +67,13 @@ export default function Game() {
     const handleChooseWord = async (motId: number) => {
         try {
             await api.chooseWord(codePartieNum, playerId, motId);
+            await refresh();
+        } catch (err) { console.error(err); }
+    };
+
+    const handleSkip = async () => {
+        try {
+            await api.skipTurn(codePartieNum);
             await refresh();
         } catch (err) { console.error(err); }
     };
@@ -101,7 +121,27 @@ export default function Game() {
 
     if (state.phase === "LOADING") return <div>Chargement...</div>;
     if (state.phase === "ERROR")   return <div>Erreur : {state.error}</div>;
-    if (!state.manche)             return <div>Aucune manche</div>;
+
+    if (state.phase === "PARTIE_TERMINEE" && state.partieResult) {
+        const { score, scoreMax, victoire, message } = state.partieResult;
+        return (
+            <div className="flex flex-col items-center justify-center h-screen gap-6">
+                <h1 className={`text-4xl font-bold ${victoire ? "text-green-600" : "text-red-500"}`}>
+                    {victoire ? "Victoire !" : "Défaite"}
+                </h1>
+                <p className="text-2xl">{message}</p>
+                <div className="text-6xl font-bold">
+                    {score} <span className="text-gray-400 text-3xl">/ {scoreMax}</span>
+                </div>
+                <button
+                    onClick={() => navigate("/menu")}
+                    className="bg-indigo-500 text-white px-6 py-3 rounded-lg text-lg"
+                >
+                    Retour à l'accueil
+                </button>
+            </div>
+        );
+    }
 
     const manche = state.manche;
     const players: Player[]       = manche.players ?? [];
@@ -121,6 +161,9 @@ export default function Game() {
     const indicesRequis = manche.nombreJoueurs <= 4 ? 2 : 1; // ou passe nombreJoueurs en prop
     const alreadyGaveIndice = indicesSent >= indicesRequis;
     const waitingForSecond = indicesSent === 1 && indicesRequis === 2;
+
+
+    if (!state.manche)             return <div>Aucune manche</div>;
 
     return (
         <div className="flex flex-col items-center gap-6 p-6 pr-64 pb-32">
@@ -256,6 +299,9 @@ export default function Game() {
                             <button onClick={handleSubmitProposition} className="bg-green-500 text-white px-6 py-2 rounded text-lg">
                                 Valider
                             </button>
+                            <button onClick={handleSkip} className="mt-2 bg-gray-400 text-white px-6 py-2 rounded text-lg">
+                                Passer
+                            </button>
                         </>
                     ) : !isDevineur && !isResultatPhase ? (
                         <p className="text-gray-500 italic">
@@ -277,6 +323,8 @@ export default function Game() {
             {isResultatPhase && result && (
                 <ResultBanner result={result} countdown={countdown} />
             )}
+
+
         </div>
     );
 }

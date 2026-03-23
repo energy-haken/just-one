@@ -48,9 +48,9 @@ export default function MainMenu() {
             <div className="fixed right-6 top-1/2 -translate-y-1/2  ">
                 <div className="flex items-end flex-wrap flex-col">
                     <SmallLink id={1} text={"Règles"} className='text-[2rem]'  inversed={true} />
-                    <SmallLink id={2} text={"Historique"}  className='text-[2rem]' inversed={true}  />
-                    <SmallLink id={3} text={"Statistiques"} className='text-[2rem]'  inversed={true}  />
-                    <SmallLink id={4} text={"Paramètres"} className='text-[2rem]' inversed={true} />
+                    <SmallLink id={2} text={"Historique"}  className='text-[2rem]' inversed={true}  onClick={() => navigate("/history")}  />
+                    <SmallLink id={3} text={"Statistiques"} className='text-[2rem]'  inversed={true} onClick={() => navigate("/leaderboard")}  />
+                    <SmallLink id={4} text={"Paramètres"} className='text-[2rem]' inversed={true} onClick={() => navigate("/settings")} />
                 </div>
             </div>
 
@@ -65,11 +65,13 @@ export default function MainMenu() {
                         <p className="opacity-60">Aucune partie en cours</p>
                     ) : (
                         games.map(game => (
-                            <GameHistory
-                                key={game.id}
-                                name={game.nomPartie}
-                                onJoin={() => navigate(`/game/${game.codePartie}`)}
-                            />
+                            games.filter(game => game.status === "EN_COURS").map(game => (
+                                <GameHistory
+                                    key={game.id}
+                                    name={game.nomPartie}
+                                    onJoin={() => navigate(`/game/${game.codePartie}`)}
+                                />
+                            ))
                         ))
                     )
                     ): (<p className="opacity-60">Aucune parties trouvé</p>)

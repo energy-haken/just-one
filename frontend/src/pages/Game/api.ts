@@ -81,3 +81,13 @@ export async function submitProposition(codePartie: number, playerId: number, pr
     if (!res.ok) throw new Error(data.error ?? `submitProposition failed: ${res.status}`);
     return data as { correct: boolean; delta: number };
 }
+
+
+export async function skipTurn(codePartie: number) {
+    const res = await fetch(`${BASE_URL}/parties/skip`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ codePartie }),
+    });
+    return res.json();
+}

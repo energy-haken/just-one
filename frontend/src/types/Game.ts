@@ -6,6 +6,7 @@ export type GamePhase =
     | "CHOIX_INDICE"
     | "DEVINEUR"
     | "TERMINE"
+    | "PARTIE_TERMINEE"
     | "RESULTAT"
     | "ERROR";
 
@@ -26,6 +27,12 @@ export interface GameState {
     phase: GamePhase;
     manche: Manche | null;
     error: string | null;
+    partieResult?: {
+        score: number;
+        scoreMax: number;
+        victoire: boolean;
+        message: string;
+    } | null;
 }
 
 export interface GuessResult {
