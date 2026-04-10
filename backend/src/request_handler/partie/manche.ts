@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import {prisma} from "../../prisma.js";
 import {applyPointsIndice, applyPointsToPartie} from "./points.js"
+import natural from "natural";
 
 // =====================
 // Choisir un mot sur la carte affiché
@@ -175,6 +176,29 @@ export async function check_indice(req: Request, res: Response) {
     return res.json(validIndices);
 }
 
+export async function eliminateIndice(mancheId: number) {
+    /*
+    const indices = await prisma.indice.findMany({
+        where: { mancheId }
+    });
+    */
+
+    const indicesTest = [{id:1 , contenu:"Rature", elimine:Boolean(0)} ,{id:2 , contenu:"non valide", elimine:Boolean(0)}, {id:3 , contenu:"Voiture", elimine:Boolean(0)}]
+
+    for (const indice of indicesTest) {
+        const multipleWords = indice.contenu.split(' ' )
+        console.log(multipleWords)
+        if (multipleWords.length !=1 ) indice.elimine = true;
+        const motChercheTest = {id:1 , mot:"Voiture"}
+        const distance = natural.LevenshteinDistance(indice.contenu.toLowerCase(), motChercheTest.mot.toLowerCase());
+        console.log(distance)
+        if(distance < 3){
+            
+        }
+
+
+    }
+}
 
 
 // =====================

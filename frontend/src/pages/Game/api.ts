@@ -79,7 +79,7 @@ export async function submitProposition(codePartie: number, playerId: number, pr
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error ?? `submitProposition failed: ${res.status}`);
-    return data as { correct: boolean; delta: number };
+    return data as { correct: boolean };
 }
 
 

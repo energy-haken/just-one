@@ -12,6 +12,7 @@ import IndiceIcon from "../../assets/Indices.svg";
 import DevinerIcon from "../../assets/Deviner.svg";
 import ChooseIcon from "../../assets/Choose.svg";
 import {useNavigate} from "react-router-dom";
+import RulesModal from "../../components/Rules.tsx";
 
 export default function Game() {
     const { codePartie } = useParams();
@@ -24,6 +25,7 @@ export default function Game() {
         manche: null,
         error: null,
     });
+    const [showRules, setShowRules] = useState(false);
 
     const [localPhase, setLocalPhase] = useState<GamePhase | null>(null);
     const [result, setResult] = useState<GuessResult | null>(null);
@@ -143,7 +145,13 @@ export default function Game() {
         );
     }
 
+
+
     const manche = state.manche;
+
+    if (!manche) {
+        return <div>Chargement...</div>;
+    }
     const players: Player[]       = manche.players ?? [];
     const devineur: Player | null = manche.devineur ?? null;
 
@@ -162,8 +170,9 @@ export default function Game() {
     const alreadyGaveIndice = indicesSent >= indicesRequis;
     const waitingForSecond = indicesSent === 1 && indicesRequis === 2;
 
-
     if (!state.manche)             return <div>Aucune manche</div>;
+
+
 
     return (
         <div className="flex flex-col items-center gap-6 p-6 pr-64 pb-32">
@@ -177,6 +186,15 @@ export default function Game() {
                 devineur={devineur}
                 playerId={playerId}
             />
+
+            <button
+                className="fixed bottom-6 right-6 w-10 h-10 rounded-full bg-[#E8197D] text-white font-bold text-lg z-40"
+                onClick={() => setShowRules(true)}
+            >
+                ?
+            </button>
+
+            {showRules && <RulesModal onClose={() => setShowRules(false)} />}
 
             {/*  Bannière phase de choix du mot  */}
             {isChoixMotPhase && (

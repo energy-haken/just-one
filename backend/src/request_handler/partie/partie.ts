@@ -235,3 +235,58 @@ export async function get_games(req: Request, res: Response) {
 }
 
 
+// =====================
+// Rejoindre une partie publique aléatoire
+// =====================
+export async function join_random_game(req: Request, res: Response) {
+    const { playerId } = req.body;
+
+    if (playerId == null) {
+        return res.status(400).json({ error: 'playerId manquant' });
+    }
+
+    try {
+        const parties = await prisma.partie.findMany({
+            where: {
+                visibility: true,
+                status: 'EN_COURS', // adapte selon ton enum Prisma
+            },
+            include: { players: true }
+        });
+
+        const disponibles = parties.filter(p =>
+            p.players.length < p.nombreJoueurs &&
+            !p.players.some(pl => pl.id === playerId)
+        );
+
+        if (disponibles.length === 0) {
+            return res.status(404).json({ error: 'Aucune partie publique disponible' });
+        }
+
+        const partie = disponibles[Math.floor(Math.random() * disponibles.length)];
+
+        const updatedPartie = await prisma.partie.update({
+            where: { id: partie.id },
+            data: {
+                players: { connect: { id: playerId } }
+            },
+            include: { players: true }
+        });
+
+        return res.status(200).json({
+            message: 'Joueur ajouté à une partie aléatoire',
+            codePartie: updatedPartie.codePartie,
+            joueurs: updatedPartie.players.length,
+            maxJoueurs: updatedPartie.nombreJoueurs
+        });
+
+    } catch (error: any) {
+        console.error('Erreur join_random_game:', error);
+        return res.status(500).json({
+            error: 'Impossible de rejoindre une partie aléatoire',
+            details: error.message
+        });
+    }
+}
+
+

@@ -37,7 +37,6 @@ export interface GameState {
 
 export interface GuessResult {
     correct: boolean;
-    delta: number;
     motMystere?: string;
 }
 

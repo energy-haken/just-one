@@ -25,12 +25,16 @@ export default function PreGame() {
     };
 
     const handleRandomGame = async () => {
+        setError("");
+
+        // Récupère le playerId depuis ton contexte/localStorage selon ta gestion d'auth
+        const playerId = /* useAuth().user.id  ou  */ Number(localStorage.getItem('playerId'));
+
         try {
             const response = await fetch(`http://83.192.33.222:3000/join/random`, {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                }
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ playerId })   // <- ajout
             });
 
             const data = await response.json();
@@ -46,7 +50,7 @@ export default function PreGame() {
             console.error(err);
             setError("Erreur serveur");
         }
-    }
+    };
 
     return (
         <>

@@ -5,7 +5,7 @@ export default function ResultBanner({
                                          result,
                                          countdown,
                                      }: {
-    result: { correct: boolean; delta: number; motMystere?: string };
+    result: { correct: boolean; delta?: number; motMystere?: string };
     countdown: number;
 }) {
     const color  = result.correct ? { bg: "#05DF72", border: "#00A63E" }
@@ -43,9 +43,8 @@ export default function ResultBanner({
                     {result.correct ? "Bonne réponse !" : "Mauvaise réponse…"}
                 </p>
                 <p style={{ color: "rgba(255,255,255,0.85)", fontSize: "0.95rem", margin: "4px 0 0" }}>
-                    Le mot était&nbsp;<strong>{result.motMystere ?? "?"}</strong>
-                    &nbsp;·&nbsp;
-                    {result.correct ? "+1 point" : `${result.delta} points`}
+                    Le mot était <strong>{result.motMystere}</strong>
+                    {result.correct}
                 </p>
             </div>
         </Banner>

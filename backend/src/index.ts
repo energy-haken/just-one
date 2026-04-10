@@ -59,6 +59,7 @@ app.get("/carte" , mots.get_random_carte);
 
 app.get("/deck" , mots.get_deck) ;
 
+app.get("/parties/all-games" , parties.get_all_games);
 app.post("/parties/new", parties.create_partie)
 app.post("/parties/join", parties.join_game)
 
@@ -69,3 +70,4 @@ app.post("/parties/skip", manche.skip_turn)
 app.post("/parties/check-indice", manche.check_indice)
 app.post("/parties/get-manche" , manche.get_manche)
 app.get("/parties", parties.get_all_games)
+app.post("/join/random", parties.join_random_game)
