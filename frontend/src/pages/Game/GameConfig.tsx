@@ -17,7 +17,7 @@ export default function GameConfig() {
         setLoading(true);
 
         try {
-            const response = await fetch("http://localhost:3000/parties/new", {
+            const response = await fetch("http://83.192.33.222:3000/parties/new", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
